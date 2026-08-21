@@ -760,6 +760,16 @@ sm100_make_trivial_mixed_input_tiled_mma() {
                                                       M, N,  UmmaMajorA,  UmmaMajorB>{});
       }
     }
+    else { // If A needs to be transposed by MMA, fall back to SMEM from A MMA instructions
+      if constexpr     (cute::is_same_v<ElementBMma, cutlass::half_t> || cute::is_same_v<ElementBMma, cutlass::bfloat16_t>) {
+        return make_tiled_mma(cute::SM100_MMA_F16BF16_2x1SM_SS<ElementAMma, ElementBMma, ElementAccumulator,
+                                                      M, N,  UmmaMajorA,  UmmaMajorB>{});
+      }
+      if constexpr     (cute::is_same_v<ElementBMma, cutlass::float_e4m3_t>) {
+        return make_tiled_mma(cute::SM100_MMA_F8F6F4_2x1SM_SS<ElementAMma, ElementBMma, ElementAccumulator,
+                                                      M, N,  UmmaMajorA,  UmmaMajorB>{});
+      }
+    }
   }
   else {
     static_assert(cutlass::detail::dependent_false<TileShape_MNK> == 0,
